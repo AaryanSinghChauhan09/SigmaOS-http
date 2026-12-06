@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# sigmaos-http — lightweight HTTP server helper for SigmaOS.
+# Serve directories, check local servers, generate shareable links.
+# Inspired by `python3 -m http.server`, darkhttpd, and caddy file-server.
+#
+# Commands:
+#   sigmaos-http serve [DIR] [PORT]   Serve DIR (default cwd) on PORT (8000)
+#   sigmaos-http status               Show listening HTTP services
+#   sigmaos-http stop PORT            Kill process listening on PORT
+#   sigmaos-http url PORT             Print LAN-accessible URL for PORT
+#   -h, --help                        Show this help
+#
+# Backend order: python3 http.server > busybox httpd > darkhttpd.
+# Exit code: 0 ok, 1 usage, 2 no backend.
+
+set -u
+PROG="sigmaos-http"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  serve [DIR] [PORT]   Serve a directory over HTTP (default: cwd:8000)
+  status               List listening HTTP/TCP services
+  stop PORT            Kill whatever listens on PORT
+  url PORT             Print the LAN URL for a port on this machine
+  -h, --help           Show this help
+
+Examples:
+  $PROG serve ~/public 8080
+  $PROG url 8080
+EOF
+}
+
+backend() {
+    if command -v python3 >/dev/null 2>&1; then echo python3
+    elif command -v darkhttpd >/dev/null 2>&1; then echo darkhttpd
+    elif command -v busybox >/dev/null 2>&1; then echo busybox
+    else echo none; fi
+}
+
+cmd_serve() {
+    local dir="${1:-$PWD}" port="${2:-8000}"
+    [[ -d "$dir" ]] || { echo "$PROG: not a directory: $dir" >&2; return 1; }
+    case "$(backend)" in
+        python3)   echo "Serving $dir on http://0.0.0.0:$port (Ctrl-C to stop)"; \
+                   cd "$dir" && exec python3 -m http.server "$port" --bind 0.0.0.0 ;;
+        darkhttpd) exec darkhttpd "$dir" --port "$port" ;;
+        busybox)   exec busybox httpd -f -p "$port" -h "$dir" ;;
+        none)      echo "$PROG: no server backend (need python3/darkhttpd/busybox)" >&2; return 2 ;;
+    esac
+}
+
+cmd_status() {
+    echo "== Listening TCP services =="
+    ss -tlnp 2>/dev/null | grep -vE '127.0.0.53|::1' | head -15 || \
+        netstat -tlnp 2>/dev/null | head -15
+}
+
+cmd_stop() {
+    local port="${1:-}"
+    [[ "$port" =~ ^[0-9]+$ ]] || { echo "Usage: $PROG stop PORT" >&2; return 1; }
+    local pid
+    pid=$(ss -tlnp 2>/dev/null | grep ":$port " | grep -oE 'pid=[0-9]+' | head -1 | cut -d= -f2)
+    [[ -z "$pid" ]] && { echo "$PROG: nothing listening on port $port"; return 1; }
+    kill "$pid" && echo "Stopped pid $pid (port $port)"
+}
+
+cmd_url() {
+    local port="${1:-}"
+    [[ "$port" =~ ^[0-9]+$ ]] || { echo "Usage: $PROG url PORT" >&2; return 1; }
+    local ip
+    ip=$(ip -4 addr show scope global 2>/dev/null | awk '/inet /{print $2}' | cut -d/ -f1 | head -1)
+    [[ -z "$ip" ]] && ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+    [[ -z "$ip" ]] && { echo "$PROG: no LAN IP found"; return 1; }
+    echo "http://$ip:$port"
+    echo "http://localhost:$port  (this machine)"
+}
+
+case "${1:-status}" in
+    serve)      shift; cmd_serve "$@" ;;
+    status)     cmd_status ;;
+    stop)       shift; cmd_stop "$@" ;;
+    url)        shift; cmd_url "$@" ;;
+    -h|--help|help) usage; exit 0 ;;
+    "")         cmd_status ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
