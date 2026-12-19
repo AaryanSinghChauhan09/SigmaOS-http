@@ -1,6 +1,6 @@
 ---
 name: sigmaos-http-maintenance
-description: Maintain SigmaOS-http (sigmaos): HTTP server helper — python3/darkhttpd/busybox serve, status, stop, LAN url.
+description: "Maintain SigmaOS-http (sigmaos): HTTP server helper — python3/darkhttpd/busybox serve, status, stop, LAN url."
 ---
 
 # SigmaOS-http Maintenance & Parity Skill
