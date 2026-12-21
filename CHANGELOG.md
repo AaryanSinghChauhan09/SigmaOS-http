@@ -1,6 +1,7 @@
 # Changelog
 
-## [0.1.0] - 2026-12-06
+## Unreleased
 
 ### Added
-- Initial SigmaOS http component
+
+- initial http component (2026-12-06, `a2a5377`)
