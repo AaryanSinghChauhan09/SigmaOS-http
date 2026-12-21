@@ -4,7 +4,7 @@ HTTP server helper — python3/darkhttpd/busybox serve, status, stop, LAN url.
 
 ## Overview
 
-`SigmaOS-http` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-http` — HTTP server helper — python3/darkhttpd/busybox serve, status, stop, LAN url. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
