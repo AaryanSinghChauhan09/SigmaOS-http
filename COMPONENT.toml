@@ -8,6 +8,7 @@ kind = "system_tool"
 version = "0.1.0"
 format = "bash"
 id = "sigmaos-http"
+language = "shell"
 license = "GPL-3.0-or-later"
 description = "HTTP server helper — python3/darkhttpd/busybox serve, status, stop, LAN url."
 
