@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-http` code, tests, manifests, or docu
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 2 |
-| **Provides** | "sigmahttp" |
+| **Provides** | "web_serving" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
