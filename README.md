@@ -2,8 +2,8 @@
 
 - **Description:** HTTP server helper — python3/darkhttpd/busybox serve, status, stop, LAN url.
 - **Kind:** system_tool
-- **Language:** Rust · **Maturity:** Stable
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-http`
+- **Language:** shell · **Maturity:** Stable
+- **Implementation:** shell tool(s): `sigmaos-http`
 - **Tests:** `tests/` present
 - **Provides:** `web_serving`
 
@@ -27,10 +27,6 @@ bash -n clean; status verified
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-http --help
 ```
 
@@ -42,7 +38,8 @@ bash -n clean; status verified
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-http
+./sigmaos-http
 ```
 
 ## Agent notes
