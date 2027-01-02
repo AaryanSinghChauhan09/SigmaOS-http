@@ -1,6 +1,7 @@
 ## SigmaOS-http
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-http — Development Plan
 - [http_Wiki](http_Wiki.md) — SigmaOS-http Component Wiki
 
 ## Fleet
